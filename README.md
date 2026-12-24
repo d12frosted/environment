@@ -161,7 +161,7 @@ Some programs (like GnuPG and SSH) don't support XDG Base Directory spec and exp
 - **SSH**: `~/.config/ssh/config` → `~/.ssh/config`
 - **Fish**: `~/.environment/fish` → `~/.config/fish`, only where the repo is not `~/.config` itself (Coder)
 - **Starship**: `~/.environment/starship.toml` → `~/.config/starship.toml`, same condition as fish
-- **Claude Code**: `~/.config/claude/settings.json` → `~/.claude/settings.json`, plus private bits from `~/.config-private` (CLAUDE.md, skills, per-project and shared auto-memory) when available. On a Coder workspace the settings file also holds other tools' hooks, so only the keys from the private `claude/settings.coder.json` are merged into it (with `jq`) instead of linking it
+- **Claude Code**: settings, CLAUDE.md, rules, skills, and per-project and shared auto-memory, all from `~/.config-private` when available. On a Coder workspace the settings file also holds other tools' hooks, so only the keys from the private `claude/settings.coder.json` are merged into it (with `jq`) instead of linking it
 
 Setup:
 

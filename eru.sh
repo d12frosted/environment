@@ -1059,20 +1059,21 @@ function task_symlinks() {
     create_symlink "$ERU_HOME/starship.toml" "$XDG_CONFIG_HOME/starship.toml"
   fi
 
-  # Claude Code settings (doesn't support XDG, so symlink from ~/.config/claude).
-  # On a Coder box the file also carries other tools' hooks, so only the keys
-  # we own are merged in (see merge_claude_settings).
+  # Claude Code settings live in the private repo, because they name private
+  # projects. On a Coder box the file also carries other tools' hooks, so only
+  # the keys we own are merged in (see merge_claude_settings).
   if is_coder; then
     merge_claude_settings
-  elif [[ -f "$ERU_HOME/claude/settings.json" ]]; then
-    info "Setting up Claude Code symlinks..."
-    mkdir -p "$HOME/.claude"
-    create_symlink "$ERU_HOME/claude/settings.json" "$HOME/.claude/settings.json"
+  elif [[ -f "$PRIVATE_CONFIG_HOME/claude/settings.json" ]]; then
+    create_symlink "$PRIVATE_CONFIG_HOME/claude/settings.json" "$HOME/.claude/settings.json"
   fi
 
   # Private Claude Code configuration (see task_private)
   if [[ -f "$PRIVATE_CONFIG_HOME/claude/CLAUDE.md" ]]; then
     create_symlink "$PRIVATE_CONFIG_HOME/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+  fi
+  if [[ -d "$PRIVATE_CONFIG_HOME/claude/rules" ]]; then
+    create_symlink "$PRIVATE_CONFIG_HOME/claude/rules" "$HOME/.claude/rules"
   fi
   if [[ -d "$PRIVATE_CONFIG_HOME/claude/skills" ]]; then
     for skill_dir in "$PRIVATE_CONFIG_HOME/claude/skills"/*/; do
@@ -1629,6 +1630,22 @@ function doctor_symlinks() {
       doctor_ok "\$HOME/.claude/CLAUDE.md → private config"
     else
       doctor_issue "\$HOME/.claude/CLAUDE.md is not symlinked to private config"
+    fi
+  fi
+  # An app that replaces the settings file drops the link, and the changes
+  # then stay on this machine
+  if ! is_coder && [[ -f "$PRIVATE_CONFIG_HOME/claude/settings.json" ]]; then
+    if [[ "$(readlink "$HOME/.claude/settings.json")" == "$PRIVATE_CONFIG_HOME/claude/settings.json" ]]; then
+      doctor_ok "\$HOME/.claude/settings.json → private config"
+    else
+      doctor_issue "\$HOME/.claude/settings.json is not symlinked to private config"
+    fi
+  fi
+  if [[ -d "$PRIVATE_CONFIG_HOME/claude/rules" ]]; then
+    if [[ "$(readlink "$HOME/.claude/rules")" == "$PRIVATE_CONFIG_HOME/claude/rules" ]]; then
+      doctor_ok "\$HOME/.claude/rules → private config"
+    else
+      doctor_issue "\$HOME/.claude/rules is not symlinked to private config"
     fi
   fi
   if [[ -d "$PRIVATE_CONFIG_HOME/claude/memory" ]]; then
